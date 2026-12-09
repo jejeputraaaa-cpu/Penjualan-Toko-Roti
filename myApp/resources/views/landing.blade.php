@@ -941,9 +941,10 @@
                     secara lebih cepat dan terorganisir.
                 </p>
 
+
                 <div class="hero-buttons">
-                    <a href="/login" class="btn btn-primary">
-                        Mulai Transaksi
+                    <a href="{{ route('online.index') }}" class="btn btn-primary">
+                        Pesan Sekarang
                         <i class="fa-solid fa-arrow-right"></i>
                     </a>
 

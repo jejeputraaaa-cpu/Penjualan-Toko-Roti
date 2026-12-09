@@ -15,6 +15,13 @@ class Sale extends Model
         'total',
         'metode_bayar',
         'status',
+        'jenis_transaksi',
+        'nama_pelanggan',
+        'no_telepon',
+        'alamat',
+        'catatan',
+        'bukti_transfer',
+        'status_pembayaran',
     ];
 
     protected $casts = [

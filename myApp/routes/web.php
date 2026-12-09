@@ -1,6 +1,8 @@
 
 <?php
 
+use App\Http\Controllers\OnlineOrderAdminController;
+use App\Http\Controllers\OnlineOrderController;
 use App\Http\Controllers\StoreProfileController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
@@ -29,6 +31,27 @@ Route::get('/', function () {
 
     return view('landing');
 })->name('home');
+// PESANAN ONLINE (TANPA LOGIN)
+Route::get('/pesan', [OnlineOrderController::class, 'index'])
+    ->name('online.index');
+
+Route::get('/checkout', [OnlineOrderController::class, 'checkout'])
+    ->name('online.checkout');
+
+Route::post('/checkout', [OnlineOrderController::class, 'storeOrder'])
+    ->name('online.checkout.store');
+
+Route::post('/keranjang/tambah', [OnlineOrderController::class, 'addToCart'])
+    ->name('online.cart.add');
+
+Route::get('/keranjang', [OnlineOrderController::class, 'cart'])
+    ->name('online.cart');
+
+Route::put('/keranjang/{id}', [OnlineOrderController::class, 'updateCart'])
+    ->name('online.cart.update');
+
+Route::delete('/keranjang/{id}', [OnlineOrderController::class, 'removeFromCart'])
+    ->name('online.cart.remove');
 
 /*
 |--------------------------------------------------------------------------
@@ -75,7 +98,16 @@ Route::middleware(['auth', 'role:admin_kasir'])
 
         Route::post('/kasir', [SaleController::class, 'store'])
             ->name('sales.store');
+        // Pesanan Online
+        Route::get('/pesanan-online', [OnlineOrderAdminController::class, 'index'])
+            ->name('orders.index');
+        Route::get('/pesanan-online/{sale}/bukti', [OnlineOrderAdminController::class, 'proof'])
+            ->name('orders.proof');
+        Route::post('/pesanan-online/{sale}/verifikasi', [OnlineOrderAdminController::class, 'verify'])
+    ->name('orders.verify');
 
+Route::post('/pesanan-online/{sale}/tolak', [OnlineOrderAdminController::class, 'reject'])
+    ->name('orders.reject');
         // Riwayat Penjualan
         Route::get('/penjualan', [SaleController::class, 'history'])
             ->name('sales.history');
