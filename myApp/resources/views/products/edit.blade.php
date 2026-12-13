@@ -1,281 +1,222 @@
+@extends('layouts.admin')
 
-<!DOCTYPE html>
-<html lang="id">
+@section('title', 'Edit Produk')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Produk - Modern Bakery</title>
+@push('styles')
+<style>
+    .product-edit {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
 
-    <style>
-        * {
-            box-sizing: border-box;
+    .product-edit .page-heading {
+        margin-bottom: 24px;
+    }
+
+    .product-edit h1 {
+        margin: 0 0 8px;
+        font: 30px Georgia, serif;
+        color: var(--dark);
+    }
+
+    .product-edit .sub {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .product-edit .form-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .product-edit .form-body {
+        padding: 24px;
+    }
+
+    .product-edit .form-group {
+        margin-bottom: 22px;
+    }
+
+    .product-edit label {
+        display: block;
+        margin-bottom: 9px;
+        font-size: 13px;
+        font-weight: bold;
+        color: var(--dark);
+    }
+
+    .product-edit .required {
+        color: #b42318;
+    }
+
+    .product-edit input,
+    .product-edit select,
+    .product-edit textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid #e5d9ce;
+        border-radius: 8px;
+        background: white;
+        color: var(--text);
+        font: 14px Arial, sans-serif;
+        outline: none;
+    }
+
+    .product-edit input:focus,
+    .product-edit select:focus,
+    .product-edit textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px #e2ad4220;
+    }
+
+    .product-edit textarea {
+        min-height: 110px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    .product-edit .input-help {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .product-edit .error {
+        color: #a12b24;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .product-edit .error-box {
+        background: #fbe8e6;
+        color: #a12b24;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+        font-size: 13px;
+    }
+
+    .product-edit .error-box ul {
+        margin: 8px 0 0 20px;
+        padding: 0;
+    }
+
+    .product-edit .photo-preview,
+    .product-edit .no-photo {
+        width: 180px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fcfaf7;
+        margin-bottom: 12px;
+    }
+
+    .product-edit .no-photo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border-style: dashed;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    .product-edit .stock-section {
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid var(--border);
+    }
+
+    .product-edit .stock-title {
+        margin: 0 0 8px;
+        font: 24px Georgia, serif;
+        color: var(--maroon);
+    }
+
+    .product-edit .stock-description {
+        margin: 0 0 22px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .product-edit .form-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 18px 24px;
+        border-top: 1px solid var(--border);
+        background: #fcfaf7;
+    }
+
+    .product-edit .btn {
+        display: inline-block;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font: bold 13px Arial, sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+        border: 0;
+    }
+
+    .product-edit .btn-secondary {
+        background: white;
+        color: var(--maroon);
+        border: 1px solid var(--border);
+    }
+
+    .product-edit .btn-primary {
+        background: var(--maroon);
+        color: white;
+    }
+
+    .product-edit .btn-primary:hover {
+        background: var(--red);
+    }
+
+    @media (max-width: 600px) {
+        .product-edit .form-body {
+            padding: 18px;
         }
 
-        body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f7f4ee;
-            color: #3b2721;
+        .product-edit .form-footer {
+            padding: 16px 18px;
+            flex-direction: column-reverse;
         }
 
-        .navbar {
-            background: white;
-            border-bottom: 1px solid #ddd6cc;
-            padding: 22px 55px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand {
-            font-family: Georgia, serif;
-            font-size: 28px;
-            font-weight: bold;
-            color: #7d3028;
-        }
-
-        .user-area {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            font-size: 16px;
-        }
-
-        .logout-button {
-            border: 1px solid #ddd;
-            background: white;
-            padding: 10px 18px;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 900px;
-            margin: 45px auto;
-        }
-
-        .page-header {
-            margin-bottom: 25px;
-        }
-
-        .page-header h1 {
-            margin: 0;
-            font-family: Georgia, serif;
-            font-size: 36px;
-        }
-
-        .page-header p {
-            margin-top: 8px;
-            color: #756861;
-            font-size: 16px;
-        }
-
-        .card {
-            background: white;
-            border: 1px solid #e2ddd5;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .03);
-        }
-
-        .form-group {
-            margin-bottom: 22px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #4b342d;
-        }
-
-        .required {
-            color: #a12b24;
-        }
-
-        input,
-        select,
-        textarea {
+        .product-edit .btn {
             width: 100%;
-            padding: 13px 14px;
-            border: 1px solid #d7d0c8;
-            border-radius: 7px;
-            font-size: 15px;
-            font-family: Arial, Helvetica, sans-serif;
-            background: white;
-            color: #3b2721;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #7d3028;
-        }
-
-        textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        .input-help {
-            display: block;
-            margin-top: 6px;
-            color: #81766f;
-            font-size: 13px;
-        }
-
-        .stock-section {
-            margin-top: 30px;
-            padding-top: 25px;
-            border-top: 1px solid #eee9e2;
-        }
-
-        .stock-title {
-            margin: 0 0 8px;
-            font-family: Georgia, serif;
-            font-size: 24px;
-        }
-
-        .stock-description {
-            margin: 0 0 22px;
-            color: #756861;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .error-box {
-            background: #f9e1df;
-            color: #a12b24;
-            border: 1px solid #edc3bf;
-            padding: 15px 18px;
-            border-radius: 8px;
-            margin-bottom: 22px;
-        }
-
-        .error-box ul {
-            margin: 8px 0 0 20px;
-            padding: 0;
-        }
-
-        .photo-preview {
-            width: 180px;
-            height: 150px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid #e2ddd5;
-            background: #f7f4ee;
-            display: block;
-            margin-bottom: 12px;
-        }
-
-        .no-photo {
-            width: 180px;
-            height: 150px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             text-align: center;
-            background: #f7f4ee;
-            border: 1px dashed #c9bdb0;
-            border-radius: 10px;
-            color: #81766f;
-            margin-bottom: 12px;
-            font-size: 14px;
-            padding: 12px;
         }
 
-        .button-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 30px;
-            padding-top: 22px;
-            border-top: 1px solid #eee9e2;
+        .product-edit h1 {
+            font-size: 26px;
         }
+    }
+</style>
+@endpush
 
-        .back-button {
-            display: inline-block;
-            text-decoration: none;
-            background: #eee8df;
-            color: #5a4037;
-            padding: 12px 20px;
-            border-radius: 7px;
-            font-weight: bold;
-        }
+@section('content')
+<div class="product-edit">
 
-        .save-button {
-            border: none;
-            background: #7d3028;
-            color: white;
-            padding: 13px 24px;
-            border-radius: 7px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .save-button:hover {
-            background: #64251f;
-        }
-
-        @media (max-width: 700px) {
-            .navbar {
-                padding: 18px 20px;
-            }
-
-            .container {
-                width: 95%;
-                margin: 30px auto;
-            }
-
-            .card {
-                padding: 22px;
-            }
-
-            .button-area {
-                flex-direction: column-reverse;
-                align-items: stretch;
-                gap: 12px;
-            }
-
-            .back-button,
-            .save-button {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="navbar">
-        <div class="brand">Modern Bakery</div>
-
-        <div class="user-area">
-            <span>{{ auth()->user()->nama }}</span>
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="logout-button">
-                    Keluar
-                </button>
-            </form>
-        </div>
+    <div class="page-heading">
+        <h1>Edit Produk</h1>
+        <p class="sub">
+            Ubah informasi produk, foto, dan stok Modern Bakery.
+        </p>
     </div>
 
-    <div class="container">
+    <div class="form-card">
 
-        <div class="page-header">
-            <h1>Edit Produk</h1>
-            <p>Ubah informasi produk, foto, dan stok Modern Bakery.</p>
-        </div>
-
-        <div class="card">
+        <div class="form-body">
 
             @if ($errors->any())
                 <div class="error-box">
@@ -296,8 +237,6 @@
                 @csrf
                 @method('PUT')
 
-                {{-- DATA PRODUK --}}
-
                 <div class="form-group">
                     <label for="nama_produk">
                         Nama Produk <span class="required">*</span>
@@ -309,6 +248,9 @@
                         value="{{ old('nama_produk', $product->nama_produk) }}"
                         required
                     >
+                    @error('nama_produk')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="form-group">
@@ -318,26 +260,18 @@
                     <select id="kategori" name="kategori" required>
                         <option value="">-- Pilih Kategori --</option>
 
-                        <option value="Roti"
-                            {{ old('kategori', $product->kategori) == 'Roti' ? 'selected' : '' }}>
-                            Roti
-                        </option>
-
-                        <option value="Donat"
-                            {{ old('kategori', $product->kategori) == 'Donat' ? 'selected' : '' }}>
-                            Donat
-                        </option>
-
-                        <option value="Kue"
-                            {{ old('kategori', $product->kategori) == 'Kue' ? 'selected' : '' }}>
-                            Kue
-                        </option>
-
-                        <option value="Pastry"
-                            {{ old('kategori', $product->kategori) == 'Pastry' ? 'selected' : '' }}>
-                            Pastry
-                        </option>
+                        @foreach(['Roti', 'Donat', 'Kue', 'Pastry', 'Lainnya'] as $kategori)
+                            <option
+                                value="{{ $kategori }}"
+                                {{ old('kategori', $product->kategori) == $kategori ? 'selected' : '' }}
+                            >
+                                {{ $kategori }}
+                            </option>
+                        @endforeach
                     </select>
+                    @error('kategori')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="form-group">
@@ -353,15 +287,24 @@
                         step="100"
                         required
                     >
-                    <small class="input-help">Masukkan harga dalam rupiah.</small>
+                    <small class="input-help">
+                        Masukkan harga dalam rupiah.
+                    </small>
+                    @error('harga')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="form-group">
                     <label for="deskripsi">Deskripsi</label>
-                    <textarea id="deskripsi" name="deskripsi">{{ old('deskripsi', $product->deskripsi) }}</textarea>
+                    <textarea
+                        id="deskripsi"
+                        name="deskripsi"
+                    >{{ old('deskripsi', $product->deskripsi) }}</textarea>
+                    @error('deskripsi')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
-
-                {{-- FOTO PRODUK --}}
 
                 <div class="form-group">
                     <label for="foto_produk">Foto Produk</label>
@@ -399,9 +342,10 @@
                         Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.
                         Kosongkan jika tidak ingin mengganti foto.
                     </small>
+                    @error('foto_produk')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
                 </div>
-
-                {{-- DATA STOK --}}
 
                 <div class="stock-section">
                     <h2 class="stock-title">Stok Produk</h2>
@@ -427,6 +371,9 @@
                         <small class="input-help">
                             Contoh: 20 berarti tersedia 20 pcs.
                         </small>
+                        @error('jumlah_stok')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="form-group">
@@ -440,6 +387,9 @@
                             value="{{ old('satuan', $product->stock?->satuan ?? 'pcs') }}"
                             required
                         >
+                        @error('satuan')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="form-group">
@@ -449,18 +399,21 @@
                             name="keterangan_stok"
                             placeholder="Contoh: Stok ditambah karena produksi baru."
                         >{{ old('keterangan_stok', $product->stock?->keterangan) }}</textarea>
+                        @error('keterangan_stok')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
 
-                <div class="button-area">
+                <div class="form-footer">
                     <a
                         href="{{ route('admin.products.index') }}"
-                        class="back-button"
+                        class="btn btn-secondary"
                     >
-                        ← Kembali
+                        Batal
                     </a>
 
-                    <button type="submit" class="save-button">
+                    <button type="submit" class="btn btn-primary">
                         Simpan Perubahan
                     </button>
                 </div>
@@ -468,25 +421,36 @@
             </form>
         </div>
     </div>
+</div>
+@endsection
 
-    <script>
-        const inputFoto = document.getElementById('foto_produk');
-        const previewFoto = document.getElementById('previewFoto');
-        const placeholderFoto = document.getElementById('placeholderFoto');
+@push('scripts')
+<script>
+    const inputFoto = document.getElementById('foto_produk');
+    const previewFoto = document.getElementById('previewFoto');
+    const placeholderFoto = document.getElementById('placeholderFoto');
 
+    if (inputFoto && previewFoto) {
         inputFoto.addEventListener('change', function () {
             const file = this.files[0];
 
-            if (file) {
-                previewFoto.src = URL.createObjectURL(file);
-                previewFoto.style.display = 'block';
+            if (!file) {
+                return;
+            }
 
-                if (placeholderFoto) {
-                    placeholderFoto.style.display = 'none';
-                }
+            if (!file.type.startsWith('image/')) {
+                alert('Pilih file berupa gambar ya.');
+                this.value = '';
+                return;
+            }
+
+            previewFoto.src = URL.createObjectURL(file);
+            previewFoto.style.display = 'block';
+
+            if (placeholderFoto) {
+                placeholderFoto.style.display = 'none';
             }
         });
-    </script>
-
-</body>
-</html>
+    }
+</script>
+@endpush

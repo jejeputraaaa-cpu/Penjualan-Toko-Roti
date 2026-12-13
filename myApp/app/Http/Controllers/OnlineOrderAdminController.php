@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class OnlineOrderAdminController extends Controller
 {
+    // Menampilkan daftar pesanan online.
     public function index()
     {
         $orders = Sale::with(['saleDetails.product'])
@@ -19,6 +20,7 @@ class OnlineOrderAdminController extends Controller
         return view('admin.online-orders.index', compact('orders'));
     }
 
+    // Menampilkan bukti transfer pelanggan.
     public function proof($sale)
     {
         $order = Sale::where('jenis_transaksi', 'online')
@@ -47,58 +49,101 @@ class OnlineOrderAdminController extends Controller
         ]);
     }
 
+    // Memverifikasi pembayaran dan mengurangi stok produk.
     public function verify($sale)
     {
         $result = DB::transaction(function () use ($sale) {
+
             $order = Sale::where('jenis_transaksi', 'online')
                 ->lockForUpdate()
                 ->findOrFail($sale);
 
+            // Pastikan pesanan belum pernah diproses.
             if ($order->status_pembayaran !== 'Menunggu Verifikasi') {
-                return false;
+                return 'sudah_diproses';
             }
 
+            $details = $order->saleDetails()->get();
+
+            if ($details->isEmpty()) {
+                return 'detail_kosong';
+            }
+
+            $stocks = [];
+
+            // Periksa ketersediaan seluruh stok terlebih dahulu.
+            foreach ($details as $detail) {
+
+                $stock = Stock::where('product_id', $detail->product_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$stock || $stock->jumlah < $detail->jumlah) {
+                    return 'stok_tidak_cukup';
+                }
+
+                $stocks[] = [
+                    'stock' => $stock,
+                    'jumlah' => $detail->jumlah,
+                ];
+            }
+
+            // Kurangi stok setelah semua stok dinyatakan cukup.
+            foreach ($stocks as $item) {
+                $item['stock']->decrement('jumlah', $item['jumlah']);
+            }
+
+            // Perbarui status pembayaran dan pesanan.
             $order->update([
                 'status_pembayaran' => 'Terverifikasi',
                 'status' => 'Selesai',
             ]);
 
-            return true;
+            return 'berhasil';
         });
 
-        if (!$result) {
-            return back()->with('error', 'Pesanan ini sudah diproses sebelumnya.');
+        if ($result === 'sudah_diproses') {
+            return back()->with(
+                'error',
+                'Pesanan ini sudah diproses sebelumnya.'
+            );
         }
 
-        return back()->with('success', 'Pembayaran pesanan berhasil diverifikasi.');
+        if ($result === 'detail_kosong') {
+            return back()->with(
+                'error',
+                'Pesanan tidak memiliki detail produk.'
+            );
+        }
+
+        if ($result === 'stok_tidak_cukup') {
+            return back()->with(
+                'error',
+                'Stok tidak mencukupi. Pembayaran belum dapat diverifikasi.'
+            );
+        }
+
+        return back()->with(
+            'success',
+            'Pembayaran berhasil diverifikasi dan stok berhasil diperbarui.'
+        );
     }
 
+    // Menolak pesanan tanpa mengubah stok.
     public function reject($sale)
     {
         $result = DB::transaction(function () use ($sale) {
+
             $order = Sale::where('jenis_transaksi', 'online')
                 ->lockForUpdate()
                 ->findOrFail($sale);
 
+            // Pastikan pesanan belum pernah diproses.
             if ($order->status_pembayaran !== 'Menunggu Verifikasi') {
                 return false;
             }
 
-            $details = $order->saleDetails;
-
-            foreach ($details as $detail) {
-                $stock = Stock::where('product_id', $detail->product_id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if (!$stock) {
-                    abort(409, 'Data stok produk tidak ditemukan. Penolakan dibatalkan.');
-                }
-
-                // Kembalikan stok pesanan yang ditolak.
-                $stock->increment('jumlah', $detail->jumlah);
-            }
-
+            // Stok tidak perlu dikembalikan karena belum dikurangi.
             $order->update([
                 'status_pembayaran' => 'Ditolak',
                 'status' => 'Dibatalkan',
@@ -108,9 +153,15 @@ class OnlineOrderAdminController extends Controller
         });
 
         if (!$result) {
-            return back()->with('error', 'Pesanan ini sudah diproses sebelumnya.');
+            return back()->with(
+                'error',
+                'Pesanan ini sudah diproses sebelumnya.'
+            );
         }
 
-        return back()->with('success', 'Pesanan ditolak dan stok berhasil dikembalikan.');
+        return back()->with(
+            'success',
+            'Pesanan berhasil ditolak.'
+        );
     }
 }

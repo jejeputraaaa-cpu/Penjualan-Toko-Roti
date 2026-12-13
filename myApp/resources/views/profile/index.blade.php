@@ -1,75 +1,111 @@
+@extends('layouts.admin')
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil Saya - Modern Bakery</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f8f5f0;
-            margin: 0;
-            padding: 40px 20px;
-            color: #333;
-        }
+@section('title', 'Profil Saya')
 
+@push('styles')
+<style>
+    .profile-container {
+        max-width: 750px;
+    }
+
+    .profile-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(50, 19, 22, 0.05);
+    }
+
+    .profile-heading {
+        margin-bottom: 8px;
+        color: var(--dark);
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .profile-description {
+        color: var(--muted);
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    .profile-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 17px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .profile-info:last-child {
+        border-bottom: none;
+    }
+
+    .profile-label {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .profile-value {
+        color: var(--dark);
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 6px 13px;
+        background: #fff3d6;
+        color: var(--maroon);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    @media (max-width: 500px) {
         .profile-card {
-            max-width: 500px;
-            margin: auto;
-            padding: 30px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 20px;
         }
 
-        h1 {
-            margin-top: 0;
-            color: #8b5e3c;
+        .profile-info {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 7px;
         }
 
-        .info {
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
+        .profile-value {
+            text-align: left;
         }
+    }
+</style>
+@endpush
 
-        .label {
-            font-weight: bold;
-        }
+@section('content')
+<div class="profile-container">
 
-        .back-button {
-            display: inline-block;
-            margin-top: 24px;
-            padding: 12px 18px;
-            background: #8b5e3c;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-    </style>
-</head>
-<body>
     <div class="profile-card">
-        <h1>Profil Saya</h1>
+        <h2 class="profile-heading">Profil Saya</h2>
+        <p class="profile-description">
+            Informasi akun yang sedang digunakan.
+        </p>
 
-        <div class="info">
-            <span class="label">Nama:</span>
-            {{ $user->nama }}
+        <div class="profile-info">
+            <span class="profile-label">Nama</span>
+            <span class="profile-value">{{ $user->nama }}</span>
         </div>
 
-        <div class="info">
-            <span class="label">Username:</span>
-            {{ $user->username }}
+        <div class="profile-info">
+            <span class="profile-label">Username</span>
+            <span class="profile-value">{{ $user->username }}</span>
         </div>
 
-        <div class="info">
-            <span class="label">Role:</span>
-            {{ $user->role }}
+        <div class="profile-info">
+            <span class="profile-label">Role</span>
+            <span class="role-badge">{{ $user->role }}</span>
         </div>
-
-        <a href="{{ route('admin.dashboard') }}" class="back-button">
-            Kembali ke Dashboard
-        </a>
     </div>
-</body>
-</html>
+
+</div>
+@endsection

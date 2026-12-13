@@ -13,9 +13,12 @@ use App\Models\Stock;
 
 class OnlineOrderController extends Controller
 {
-    // Menampilkan katalog produk.
+    // Menampilkan katalog produk sekaligus rekap keranjang.
     public function index()
     {
+        $cart = session()->get('online_cart', []);
+
+        // Mengambil produk yang masih memiliki stok.
         $products = Product::with('stock')
             ->whereHas('stock', function ($query) {
                 $query->where('jumlah', '>', 0);
@@ -23,7 +26,36 @@ class OnlineOrderController extends Controller
             ->orderBy('nama_produk')
             ->get();
 
-        return view('online.index', compact('products'));
+        // Mengambil produk yang sudah dimasukkan ke keranjang.
+        $cartProducts = collect();
+
+        if (!empty($cart)) {
+            $cartProducts = Product::with('stock')
+                ->whereIn('id', array_keys($cart))
+                ->orderBy('nama_produk')
+                ->get();
+        }
+
+        $total = 0;
+        $itemCount = 0;
+
+        foreach ($cartProducts as $product) {
+            $jumlah = (int) ($cart[$product->id]['jumlah'] ?? 0);
+
+            $product->jumlah_keranjang = $jumlah;
+            $product->subtotal_keranjang = $product->harga * $jumlah;
+
+            $total += $product->subtotal_keranjang;
+            $itemCount += $jumlah;
+        }
+
+        return view('online.index', compact(
+            'products',
+            'cart',
+            'cartProducts',
+            'total',
+            'itemCount'
+        ));
     }
 
     // Menambahkan produk ke keranjang.
@@ -38,7 +70,10 @@ class OnlineOrderController extends Controller
             ->findOrFail($request->product_id);
 
         if (!$product->stock || $request->jumlah > $product->stock->jumlah) {
-            return back()->with('error', 'Jumlah produk melebihi stok tersedia.');
+            return back()->with(
+                'error',
+                'Jumlah produk melebihi stok tersedia.'
+            );
         }
 
         $cart = session()->get('online_cart', []);
@@ -47,18 +82,24 @@ class OnlineOrderController extends Controller
         $newQty = $currentQty + $request->jumlah;
 
         if ($newQty > $product->stock->jumlah) {
-            return back()->with('error', 'Jumlah di keranjang melebihi stok tersedia.');
+            return back()->with(
+                'error',
+                'Jumlah di keranjang melebihi stok tersedia.'
+            );
         }
 
-        $cart[$product->id] = ['jumlah' => $newQty];
+        $cart[$product->id] = [
+            'jumlah' => $newQty
+        ];
 
         session()->put('online_cart', $cart);
 
-        return redirect()->route('online.cart')
+        return redirect()->route('online.index')
             ->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
 
-    // Menampilkan keranjang.
+    // Menampilkan halaman keranjang lama.
+    // Method ini dipertahankan agar route lama tetap berfungsi.
     public function cart()
     {
         $cart = session()->get('online_cart', []);
@@ -74,7 +115,11 @@ class OnlineOrderController extends Controller
             $total += $product->harga * $jumlah;
         }
 
-        return view('online.cart', compact('products', 'cart', 'total'));
+        return view('online.cart', compact(
+            'products',
+            'cart',
+            'total'
+        ));
     }
 
     // Mengubah jumlah produk di keranjang.
@@ -87,19 +132,27 @@ class OnlineOrderController extends Controller
         $product = Product::with('stock')->findOrFail($id);
 
         if (!$product->stock || $request->jumlah > $product->stock->jumlah) {
-            return back()->with('error', 'Jumlah melebihi stok tersedia.');
+            return back()->with(
+                'error',
+                'Jumlah melebihi stok tersedia.'
+            );
         }
 
         $cart = session()->get('online_cart', []);
 
         if (!isset($cart[$id])) {
-            return back()->with('error', 'Produk tidak ditemukan di keranjang.');
+            return back()->with(
+                'error',
+                'Produk tidak ditemukan di keranjang.'
+            );
         }
 
-        $cart[$id]['jumlah'] = $request->jumlah;
+        $cart[$id]['jumlah'] = (int) $request->jumlah;
+
         session()->put('online_cart', $cart);
 
-        return back()->with('success', 'Keranjang berhasil diperbarui.');
+        return redirect()->route('online.index')
+            ->with('success', 'Keranjang berhasil diperbarui.');
     }
 
     // Menghapus produk dari keranjang.
@@ -111,7 +164,8 @@ class OnlineOrderController extends Controller
 
         session()->put('online_cart', $cart);
 
-        return back()->with('success', 'Produk berhasil dihapus dari keranjang.');
+        return redirect()->route('online.index')
+            ->with('success', 'Produk berhasil dihapus dari keranjang.');
     }
 
     // Menampilkan halaman checkout.
@@ -127,8 +181,11 @@ class OnlineOrderController extends Controller
         $products = Product::whereIn('id', array_keys($cart))->get();
 
         if ($products->count() !== count($cart)) {
-            return redirect()->route('online.cart')
-                ->with('error', 'Ada produk yang sudah tidak tersedia. Periksa keranjang.');
+            return redirect()->route('online.index')
+                ->with(
+                    'error',
+                    'Ada produk yang sudah tidak tersedia. Periksa keranjang.'
+                );
         }
 
         $total = 0;
@@ -137,10 +194,14 @@ class OnlineOrderController extends Controller
             $total += $product->harga * $cart[$product->id]['jumlah'];
         }
 
-        return view('online.checkout', compact('products', 'cart', 'total'));
+        return view('online.checkout', compact(
+            'products',
+            'cart',
+            'total'
+        ));
     }
 
-    // Menyimpan pesanan dan bukti transfer.
+    // Menyimpan pesanan dan bukti pembayaran.
     public function storeOrder(Request $request)
     {
         $request->validate([
@@ -148,6 +209,7 @@ class OnlineOrderController extends Controller
             'no_telepon' => 'required|string|max:20',
             'alamat' => 'required|string',
             'catatan' => 'nullable|string',
+            'metode_bayar' => 'required|in:QRIS,Transfer',
             'bukti_transfer' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
@@ -161,11 +223,15 @@ class OnlineOrderController extends Controller
         $buktiPath = null;
 
         try {
+            // Menyimpan bukti pembayaran.
             $buktiPath = $request->file('bukti_transfer')
                 ->store('bukti-transfer', 'public');
 
-            $sale = DB::transaction(function () use ($request, $cart, $buktiPath) {
-
+            $result = DB::transaction(function () use (
+                $request,
+                $cart,
+                $buktiPath
+            ) {
                 $total = 0;
                 $items = [];
 
@@ -186,7 +252,8 @@ class OnlineOrderController extends Controller
 
                     if (!$stock || $jumlah < 1 || $jumlah > $stock->jumlah) {
                         throw ValidationException::withMessages([
-                            'keranjang' => 'Stok ' . $product->nama_produk . ' tidak mencukupi.',
+                            'keranjang' => 'Stok ' . $product->nama_produk .
+                                ' tidak mencukupi.',
                         ]);
                     }
 
@@ -195,17 +262,17 @@ class OnlineOrderController extends Controller
 
                     $items[] = [
                         'product' => $product,
-                        'stock' => $stock,
                         'jumlah' => $jumlah,
                         'subtotal' => $subtotal,
                     ];
                 }
 
+                // Menyimpan transaksi utama.
                 $sale = Sale::create([
                     'user_id' => null,
                     'tanggal' => now(),
                     'total' => $total,
-                    'metode_bayar' => 'Transfer',
+                    'metode_bayar' => $request->metode_bayar,
                     'status' => 'Menunggu',
                     'jenis_transaksi' => 'online',
                     'nama_pelanggan' => $request->nama_pelanggan,
@@ -216,6 +283,7 @@ class OnlineOrderController extends Controller
                     'status_pembayaran' => 'Menunggu Verifikasi',
                 ]);
 
+                // Menyimpan detail pesanan.
                 foreach ($items as $item) {
                     SaleDetail::create([
                         'sale_id' => $sale->id,
@@ -225,18 +293,68 @@ class OnlineOrderController extends Controller
                         'subtotal' => $item['subtotal'],
                     ]);
 
-                    $item['stock']->decrement('jumlah', $item['jumlah']);
+                    // Stok tidak dikurangi saat checkout.
+                    // Stok dikurangi setelah pembayaran diverifikasi
+                    // oleh Admin/Kasir.
                 }
 
-                return $sale;
+                return [
+                    'sale' => $sale,
+                    'items' => $items,
+                ];
             });
 
+            $sale = $result['sale'];
+            $items = $result['items'];
+
+            // Membuat rincian produk untuk pesan WhatsApp.
+            $detailPesanan = '';
+
+            foreach ($items as $item) {
+                $detailPesanan .=
+                    '- ' . $item['product']->nama_produk .
+                    ' x ' . $item['jumlah'] .
+                    ' = Rp' . number_format(
+                        $item['subtotal'],
+                        0,
+                        ',',
+                        '.'
+                    ) . "\n";
+            }
+
+            // Membuat pesan konfirmasi WhatsApp.
+            $pesan = "Assalamu'alaikum, Modern Bakery.\n\n";
+            $pesan .= "Saya ingin mengonfirmasi pesanan online saya.\n\n";
+            $pesan .= "Nomor Pesanan: #" . $sale->id . "\n";
+            $pesan .= "Nama: " . $sale->nama_pelanggan . "\n\n";
+            $pesan .= "Detail Pesanan:\n";
+            $pesan .= $detailPesanan . "\n";
+            $pesan .= "Total Pembayaran: Rp" .
+                number_format($sale->total, 0, ',', '.') . "\n";
+            $pesan .= "Metode Pembayaran: " .
+                $sale->metode_bayar . "\n";
+            $pesan .= "Status: Menunggu Verifikasi\n\n";
+            $pesan .= "Bukti pembayaran sudah saya unggah melalui website.\n\n";
+            $pesan .= "Mohon konfirmasi pesanan saya. Terima kasih.";
+
+            // Membuat link WhatsApp dengan pesan otomatis.
+            $nomorWhatsAppToko = '6282126531440';
+
+            $waLink = 'https://wa.me/' . $nomorWhatsAppToko .
+                '?text=' . urlencode($pesan);
+
+            // Mengosongkan keranjang setelah pesanan berhasil dibuat.
             session()->forget('online_cart');
 
             return redirect()->route('online.index')
-                ->with('success', 'Pesanan berhasil dikirim! Silakan tunggu verifikasi pembayaran dari admin.');
+                ->with(
+                    'success',
+                    'Pesanan berhasil dikirim! Silakan konfirmasi pesanan melalui WhatsApp.'
+                )
+                ->with('wa_link', $waLink);
 
         } catch (\Throwable $e) {
+            // Menghapus file bukti jika transaksi gagal.
             if ($buktiPath) {
                 Storage::disk('public')->delete($buktiPath);
             }

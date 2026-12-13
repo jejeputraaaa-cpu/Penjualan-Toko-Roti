@@ -1,203 +1,171 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Penjualan - Modern Bakery</title>
+@extends(auth()->user()->role === 'owner' ? 'layouts.owner' : 'layouts.admin')
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+@section('title', 'Laporan Penjualan')
+@section('page-heading', 'Laporan Penjualan')
 
-        body {
-            margin: 0;
-            padding: 30px;
-            font-family: Arial, sans-serif;
-            background: #f8f5f0;
-            color: #3e3028;
-        }
+@push('styles')
+<style>
+    .report-heading { margin-bottom: 24px; }
+    .report-heading h2 {
+        margin: 0 0 7px;
+        color: var(--dark);
+        font-size: 24px;
+    }
+    .report-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
-        }
+    .filter-box, .report-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 22px;
+    }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
+    .filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 13px;
+    }
 
-        h1 {
-            margin: 0 0 8px;
-            font-size: 28px;
-        }
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
 
-        .subtitle {
-            color: #82756b;
-            margin: 0;
-        }
+    .filter-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+    }
 
-        .btn {
-            display: inline-block;
-            padding: 11px 16px;
-            border: none;
-            border-radius: 8px;
-            background: #795548;
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
+    .filter-group input {
+        padding: 11px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        font-family: inherit;
+    }
 
-        .btn:hover {
-            background: #5d4037;
-        }
+    .report-btn {
+        display: inline-block;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 7px;
+        background: var(--maroon);
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
 
-        .filter {
-            display: flex;
-            align-items: end;
-            gap: 12px;
-            flex-wrap: wrap;
-            padding: 20px;
-            margin-bottom: 22px;
-            background: white;
-            border-radius: 12px;
-        }
+    .report-btn:hover { background: var(--red); }
 
-        .filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
+    .report-btn.reset {
+        background: #eee8e1;
+        color: var(--text);
+    }
 
-        input[type="date"] {
-            padding: 10px;
-            border: 1px solid #ddd2c8;
-            border-radius: 7px;
-        }
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 17px;
+        margin-bottom: 22px;
+    }
 
-        .reset {
-            background: #e8e0d8;
-            color: #3e3028;
-        }
+    .summary-card {
+        padding: 22px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+    }
 
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 25px;
-        }
+    .summary-label {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
 
-        .card {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
-        }
+    .summary-value {
+        color: var(--maroon);
+        font-size: 23px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
 
-        .card-label {
-            color: #82756b;
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
+    .report-card h3 {
+        margin: 0 0 18px;
+        color: var(--dark);
+        font-size: 18px;
+    }
 
-        .card-value {
-            font-size: 25px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
 
-        .section {
-            background: white;
-            border-radius: 12px;
-            padding: 22px;
-            margin-bottom: 25px;
-        }
+    .report-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
 
-        .section h2 {
-            font-size: 19px;
-            margin: 0 0 18px;
-        }
+    .report-table th,
+    .report-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+        font-size: 13px;
+    }
 
-        .table-wrapper {
-            overflow-x: auto;
-        }
+    .report-table th {
+        background: var(--cream);
+        color: var(--maroon);
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 700px;
-        }
+    .report-table td { color: var(--text); }
 
-        th, td {
-            padding: 13px 12px;
-            border-bottom: 1px solid #eee7e1;
-            text-align: left;
-            font-size: 14px;
-            vertical-align: top;
-        }
+    .product-line { margin-bottom: 5px; }
 
-        th {
-            background: #f8f5f0;
-            color: #5d4037;
-        }
+    .empty-row {
+        padding: 25px !important;
+        text-align: center !important;
+        color: var(--muted) !important;
+    }
 
-        .empty {
-            text-align: center;
-            color: #82756b;
-            padding: 25px;
-        }
+    .pagination { margin-top: 20px; }
 
-        .pagination {
-            margin-top: 20px;
-        }
+    .pagination nav > div:first-child { margin-bottom: 10px; }
 
-        .pagination nav > div:first-child {
-            margin-bottom: 10px;
-        }
+    @media(max-width: 750px) {
+        .summary-grid { grid-template-columns: 1fr; }
+        .filter-form { align-items: stretch; }
+        .filter-group { width: 100%; }
+        .filter-group input { width: 100%; }
+    }
+</style>
+@endpush
 
-        @media (max-width: 750px) {
-            body {
-                padding: 16px;
-            }
+@section('content')
+<div class="report-heading">
+    <h2>Laporan Penjualan</h2>
+    <p>Ringkasan dan riwayat transaksi Modern Bakery.</p>
+</div>
 
-            .cards {
-                grid-template-columns: 1fr;
-            }
+@php
+    $reportRoute = auth()->user()->role === 'owner'
+        ? route('owner.reports')
+        : route('admin.reports');
+@endphp
 
-            h1 {
-                font-size: 23px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-<div class="container">
-
-    <div class="header">
-        <div>
-            <h1>Laporan Penjualan</h1>
-            <p class="subtitle">
-                Ringkasan dan riwayat transaksi Modern Bakery
-            </p>
-        </div>
-
-        
-<a href="{{ auth()->user()->role === 'owner'
-    ? route('owner.dashboard')
-    : route('admin.dashboard') }}" class="btn">
-    Kembali ke Dashboard
-</a>
-
-    </div>
-
-    <form action="{{ route('owner.reports') }}" method="GET" class="filter">
+<div class="filter-box">
+    <form action="{{ $reportRoute }}" method="GET" class="filter-form">
         <div class="filter-group">
             <label for="tanggal_mulai">Dari tanggal</label>
             <input
@@ -218,110 +186,101 @@
             >
         </div>
 
-        <button type="submit" class="btn">
-            Terapkan Filter
-        </button>
+        <button type="submit" class="report-btn">Terapkan Filter</button>
 
-        <a href="{{ route('owner.reports') }}" class="btn reset">
-            Reset
-        </a>
+        <a href="{{ $reportRoute }}" class="report-btn reset">Reset</a>
     </form>
-
-    <div class="cards">
-        <div class="card">
-            <div class="card-label">Total Omzet</div>
-            <div class="card-value">
-                Rp {{ number_format((float) $totalOmzet, 0, ',', '.') }}
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-label">Jumlah Transaksi</div>
-            <div class="card-value">
-                {{ number_format($jumlahTransaksi, 0, ',', '.') }}
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-label">Jumlah Produk Terjual</div>
-            <div class="card-value">
-                {{ number_format($jumlahProdukTerjual, 0, ',', '.') }}
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h2>Riwayat Transaksi</h2>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Tanggal</th>
-                        <th>Kasir</th>
-                        <th>Detail Produk</th>
-                        <th>Metode Bayar</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse ($penjualan as $sale)
-                        <tr>
-                            <td>
-                                {{ $penjualan->firstItem() + $loop->index }}
-                            </td>
-
-                            <td>
-                                {{ $sale->tanggal
-                                    ? $sale->tanggal->format('d-m-Y H:i')
-                                    : '-' }}
-                            </td>
-
-                            <td>
-                                {{ $sale->user->nama
-                                    ?? $sale->user->name
-                                    ?? '-' }}
-                            </td>
-
-                            <td>
-                                @forelse ($sale->saleDetails as $detail)
-                                    <div>
-                                        {{ $detail->product->nama_produk
-                                            ?? 'Produk dihapus' }}
-                                        × {{ $detail->jumlah }}
-                                    </div>
-                                @empty
-                                    -
-                                @endforelse
-                            </td>
-
-                            <td>{{ $sale->metode_bayar ?? '-' }}</td>
-
-                            <td>
-                                Rp {{ number_format((float) $sale->total, 0, ',', '.') }}
-                            </td>
-
-                            <td>{{ $sale->status ?? '-' }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="empty">
-                                Belum ada transaksi pada periode ini.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="pagination">
-            {{ $penjualan->links() }}
-        </div>
-    </div>
-
 </div>
-</body>
-</html>
+
+<div class="summary-grid">
+    <div class="summary-card">
+        <div class="summary-label">Total Omzet</div>
+        <div class="summary-value">
+            Rp {{ number_format((float) $totalOmzet, 0, ',', '.') }}
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-label">Jumlah Transaksi</div>
+        <div class="summary-value">
+            {{ number_format($jumlahTransaksi, 0, ',', '.') }}
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-label">Jumlah Produk Terjual</div>
+        <div class="summary-value">
+            {{ number_format($jumlahProdukTerjual, 0, ',', '.') }}
+        </div>
+    </div>
+</div>
+
+<div class="report-card">
+    <h3>Riwayat Transaksi</h3>
+
+    <div class="table-wrapper">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Tanggal</th>
+                    <th>Kasir</th>
+                    <th>Detail Produk</th>
+                    <th>Metode Bayar</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse ($penjualan as $sale)
+                    <tr>
+                        <td>{{ $penjualan->firstItem() + $loop->index }}</td>
+
+                        <td>
+                            {{ $sale->tanggal
+                                ? $sale->tanggal->format('d-m-Y H:i')
+                                : '-' }}
+                        </td>
+
+                        <td>
+                            {{ $sale->user->nama
+                                ?? $sale->user->name
+                                ?? '-' }}
+                        </td>
+
+                        <td>
+                            @forelse ($sale->saleDetails as $detail)
+                                <div class="product-line">
+                                    {{ $detail->product->nama_produk ?? 'Produk dihapus' }}
+                                    × {{ $detail->jumlah }}
+                                </div>
+                            @empty
+                                -
+                            @endforelse
+                        </td>
+
+                        <td>{{ $sale->metode_bayar ?? '-' }}</td>
+
+                        <td>
+                            Rp {{ number_format((float) $sale->total, 0, ',', '.') }}
+                        </td>
+
+                        <td>{{ $sale->status ?? '-' }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            Belum ada transaksi pada periode ini.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        {{ $penjualan->links() }}
+    </div>
+</div>
+@endsection
