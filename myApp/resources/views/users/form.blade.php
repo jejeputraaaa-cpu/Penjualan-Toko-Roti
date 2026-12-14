@@ -1,85 +1,338 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ isset($user) ? 'Edit' : 'Tambah' }} Pengguna - Modern Bakery</title>
-    <style>
-        :root { font-family: 'DM Sans', 'Segoe UI', sans-serif; color: #28231f; background: #f5f3ed; }
-        * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 90% 0%, #e9dfc9 0, transparent 38%), #f5f3ed; }
-        a { color: inherit; text-decoration: none; }
-        .topbar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 max(24px, calc((100vw - 900px) / 2)); border-bottom: 1px solid #ded9ce; background: rgba(255,255,255,.82); }
-        .brand { font-family: Georgia, serif; color: #6c2924; font-size: 20px; font-weight: 700; }
-        .logout { border: 1px solid #b9afa2; background: transparent; color: #4b4139; padding: 9px 14px; font: inherit; cursor: pointer; }
-        main { width: min(100% - 40px, 760px); margin: 46px auto; }
-        .eyebrow { color: #496251; text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
-        h1 { margin: 8px 0 6px; font: 700 34px/1.2 Georgia, serif; color: #312721; }
-        .intro { margin: 0 0 24px; color: #70675e; }
-        .form-panel { padding: 26px; background: #fff; border: 1px solid #e4dfd4; border-radius: 6px; }
-        label { display: block; margin: 0 0 7px; font-size: 14px; font-weight: 700; }
-        input, select { width: 100%; min-height: 44px; margin-bottom: 18px; padding: 10px 12px; border: 1px solid #cfc8bc; border-radius: 3px; color: #28231f; background: #fff; font: inherit; }
-        input:focus, select:focus { outline: 2px solid #496251; outline-offset: 1px; }
-        .errors { margin-bottom: 18px; padding: 12px 14px; background: #f8e9e5; color: #8b2922; }
-        .hint { margin: -12px 0 18px; color: #746b62; font-size: 13px; }
-        .actions { display: flex; gap: 10px; margin-top: 4px; }
-        .button { display: inline-block; padding: 11px 15px; border: 1px solid #6c2924; background: #6c2924; color: #fff; font: 700 14px 'DM Sans', 'Segoe UI', sans-serif; cursor: pointer; }
-        .button.secondary { background: transparent; color: #6c2924; border-color: #b9afa2; }
-        @media (max-width: 620px) { .topbar { padding: 14px 20px; } main { margin: 32px auto; } h1 { font-size: 29px; } .form-panel { padding: 20px; } }
-    </style>
-</head>
-<body>
-    <header class="topbar">
-        <a class="brand" href="{{ route('owner.dashboard') }}">Modern Bakery</a>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button class="logout" type="submit">Keluar</button>
-        </form>
-    </header>
-    <main>
-        <div class="eyebrow">Owner · Pengaturan akses</div>
-        <h1>{{ isset($user) ? 'Edit pengguna' : 'Tambah pengguna' }}</h1>
-        <p class="intro">Akun yang dibuat di sini hanya dapat memiliki role admin atau kasir.</p>
-        <form class="form-panel" method="POST" action="{{ isset($user) ? route('owner.users.update', $user) : route('owner.users.store') }}">
-            @csrf
-            @if (isset($user))
-                @method('PUT')
-            @endif
-            @if ($errors->any())
-                <div class="errors" role="alert">
-                    <ul style="margin: 0; padding-left: 18px;">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+@extends('layouts.owner')
+
+@section('title', isset($user) ? 'Edit Pengguna' : 'Tambah Pengguna')
+@section('page-heading', isset($user) ? 'Edit Pengguna' : 'Tambah Pengguna')
+
+@push('styles')
+<style>
+    .form-heading {
+        margin-bottom: 24px;
+    }
+
+    .form-heading .eyebrow {
+        color: var(--red);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .form-heading h2 {
+        margin: 0 0 8px;
+        color: var(--dark);
+        font-size: 24px;
+    }
+
+    .form-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .user-form-card {
+        width: 100%;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .user-form-header {
+        padding: 22px 26px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .user-form-header h3 {
+        margin: 0 0 7px;
+        color: var(--dark);
+        font-size: 17px;
+    }
+
+    .user-form-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .user-form-body {
+        padding: 26px;
+    }
+
+    .form-group {
+        margin-bottom: 21px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        min-height: 45px;
+        padding: 11px 13px;
+        border: 1px solid #DED2C5;
+        border-radius: 8px;
+        background: #FFFEFA;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(226,173,66,.13);
+    }
+
+    .form-hint {
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .form-errors {
+        padding: 14px 17px;
+        margin-bottom: 22px;
+        border: 1px solid #f1c9c1;
+        border-radius: 8px;
+        background: #fff0ed;
+        color: #9c3325;
+        font-size: 13px;
+    }
+
+    .form-errors ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 11px;
+        padding-top: 22px;
+        margin-top: 8px;
+        border-top: 1px solid var(--border);
+    }
+
+    .form-btn {
+        display: inline-block;
+        padding: 12px 19px;
+        border: 1px solid var(--maroon);
+        border-radius: 8px;
+        background: var(--maroon);
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .form-btn:hover {
+        background: var(--red);
+        border-color: var(--red);
+    }
+
+    .form-btn.secondary {
+        background: white;
+        border-color: var(--border);
+        color: var(--maroon);
+    }
+
+    .form-btn.secondary:hover {
+        background: var(--cream);
+    }
+
+    @media(max-width: 550px) {
+        .user-form-body {
+            padding: 19px;
+        }
+
+        .user-form-header {
+            padding: 19px;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
+
+<div class="form-heading">
+    <div class="eyebrow">Owner · Pengaturan Akses</div>
+
+    <h2>
+        {{ isset($user) ? 'Edit Pengguna' : 'Tambah Pengguna' }}
+    </h2>
+
+    <p>
+        Akun yang dibuat di sini hanya dapat memiliki role Admin atau Kasir.
+    </p>
+</div>
+
+<section class="user-form-card">
+
+    <div class="user-form-header">
+        <h3>Informasi Akun Pengguna</h3>
+
+        <p>
+            {{ isset($user)
+                ? 'Perbarui informasi akun pengguna.'
+                : 'Masukkan informasi untuk membuat akun baru.' }}
+        </p>
+    </div>
+
+    <form
+        class="user-form-body"
+        method="POST"
+        action="{{ isset($user)
+            ? route('owner.users.update', $user)
+            : route('owner.users.store') }}"
+    >
+        @csrf
+
+        @if (isset($user))
+            @method('PUT')
+        @endif
+
+        @if ($errors->any())
+            <div class="form-errors" role="alert">
+                <strong>Periksa kembali data yang dimasukkan.</strong>
+
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="form-group">
             <label for="nama">Nama</label>
-            <input id="nama" name="nama" type="text" value="{{ old('nama', $user->nama ?? '') }}" maxlength="255" required autofocus>
 
+            <input
+                id="nama"
+                name="nama"
+                type="text"
+                value="{{ old('nama', $user->nama ?? '') }}"
+                maxlength="255"
+                placeholder="Masukkan nama lengkap"
+                required
+                autofocus
+            >
+        </div>
+
+        <div class="form-group">
             <label for="username">Username</label>
-            <input id="username" name="username" type="text" value="{{ old('username', $user->username ?? '') }}" maxlength="255" autocomplete="username" required>
 
-            <label for="role">Role</label>
+            <input
+                id="username"
+                name="username"
+                type="text"
+                value="{{ old('username', $user->username ?? '') }}"
+                maxlength="255"
+                autocomplete="username"
+                placeholder="Masukkan username"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role Pengguna</label>
+
             <select id="role" name="role" required>
-                <option value="admin" @selected(old('role', $user->role ?? '') === 'admin')>Admin</option>
-                <option value="kasir" @selected(old('role', $user->role ?? '') === 'kasir')>Kasir</option>
+                <option
+                    value="admin"
+                    @selected(old('role', $user->role ?? '') === 'admin')
+                >
+                    Admin
+                </option>
+
+                <option
+                    value="kasir"
+                    @selected(old('role', $user->role ?? '') === 'kasir')
+                >
+                    Kasir
+                </option>
             </select>
 
-            <label for="password">{{ isset($user) ? 'Password baru' : 'Password' }}</label>
-            <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" {{ isset($user) ? '' : 'required' }}>
-            @if (isset($user))
-                <p class="hint">Biarkan kosong jika password tidak ingin diubah.</p>
-            @endif
-
-            <label for="password_confirmation">Konfirmasi password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" {{ isset($user) ? '' : 'required' }}>
-
-            <div class="actions">
-                <button class="button" type="submit">{{ isset($user) ? 'Simpan perubahan' : 'Buat akun' }}</button>
-                <a class="button secondary" href="{{ route('owner.users') }}">Batal</a>
+            <div class="form-hint">
+                Pilih hak akses yang akan diberikan kepada pengguna.
             </div>
-        </form>
-    </main>
-</body>
-</html>
+        </div>
+
+        <div class="form-group">
+            <label for="password">
+                {{ isset($user) ? 'Password Baru' : 'Password' }}
+            </label>
+
+            <input
+                id="password"
+                name="password"
+                type="password"
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="{{ isset($user) ? 'Masukkan password baru jika ingin mengganti' : 'Masukkan password' }}"
+                {{ isset($user) ? '' : 'required' }}
+            >
+
+            @if (isset($user))
+                <div class="form-hint">
+                    Biarkan kosong jika password tidak ingin diubah.
+                </div>
+            @endif
+        </div>
+
+        <div class="form-group">
+            <label for="password_confirmation">
+                Konfirmasi Password
+            </label>
+
+            <input
+                id="password_confirmation"
+                name="password_confirmation"
+                type="password"
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="Masukkan ulang password"
+                {{ isset($user) ? '' : 'required' }}
+            >
+        </div>
+
+        <div class="form-actions">
+            <a
+                href="{{ route('owner.users') }}"
+                class="form-btn secondary"
+            >
+                Batal
+            </a>
+
+            <button type="submit" class="form-btn">
+                {{ isset($user) ? 'Simpan Perubahan' : 'Buat Akun' }}
+            </button>
+        </div>
+
+    </form>
+
+</section>
+
+@endsection
