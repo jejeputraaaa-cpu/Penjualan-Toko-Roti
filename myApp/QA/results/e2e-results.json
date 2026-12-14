@@ -1,0 +1,573 @@
+{
+  "executed_at": "2026-12-13T13:50:54.657Z",
+  "base_url": "http://127.0.0.1:8011",
+  "total_e2e_cases": 48,
+  "passed": 40,
+  "failed": 8,
+  "console_errors": [
+    {
+      "label": "guest",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "http://127.0.0.1:8011/admin/penjualan"
+    },
+    {
+      "label": "guest",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "url": "http://127.0.0.1:8011/owner/laporan-penjualan"
+    },
+    {
+      "label": "guest",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "http://127.0.0.1:8011/admin/penjualan"
+    },
+    {
+      "label": "guest",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "url": "http://127.0.0.1:8011/owner/laporan-penjualan?tanggal_mulai=2026-12-13&tanggal_akhir=2026-12-13"
+    }
+  ],
+  "network_5xx_errors": [
+    {
+      "label": "guest",
+      "status": 500,
+      "url": "http://127.0.0.1:8011/admin/penjualan"
+    },
+    {
+      "label": "guest",
+      "status": 500,
+      "url": "http://127.0.0.1:8011/admin/penjualan"
+    }
+  ],
+  "results": [
+    {
+      "tcId": "TC-001",
+      "moduleName": "Landing Page",
+      "status": "PASS",
+      "actual": "HTTP 200, title=\"Modern Bakery | Sistem Kasir\", tombol Pesan Sekarang visible=true",
+      "screenshots": [
+        "TC-001_GUEST_LANDING_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:38.649Z"
+    },
+    {
+      "tcId": "TC-002",
+      "moduleName": "Landing Page",
+      "status": "PASS",
+      "actual": "Pesan Sekarang -> http://127.0.0.1:8011/pesan, Login Kasir -> http://127.0.0.1:8011/login",
+      "screenshots": [
+        "TC-002_GUEST_LANDING-NAV_STEP02_PASS.png",
+        "TC-002_GUEST_LANDING-NAV_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:41.307Z"
+    },
+    {
+      "tcId": "TC-004",
+      "moduleName": "Landing Page",
+      "status": "PASS",
+      "actual": "1280x720: overflow=false, cta=true; 768x1024: overflow=false, cta=true; 375x812: overflow=false, cta=true",
+      "screenshots": [
+        "TC-004_GUEST_LANDING-RESPONSIVE_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:42.684Z"
+    },
+    {
+      "tcId": "TC-005",
+      "moduleName": "Katalog Pembeli Online",
+      "status": "PASS",
+      "actual": "HTTP 200, Roti Coklat QA tampil & Roti Habis QA tersembunyi = true",
+      "screenshots": [
+        "TC-005_GUEST_CATALOG_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:43.714Z"
+    },
+    {
+      "tcId": "TC-008",
+      "moduleName": "Katalog Pembeli Online",
+      "status": "PASS",
+      "actual": "Images loaded=1/1, fallback .no-image=2",
+      "screenshots": [
+        "TC-008_GUEST_CATALOG-IMAGE_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:43.813Z"
+    },
+    {
+      "tcId": "TC-009",
+      "moduleName": "Keranjang Belanja",
+      "status": "PASS",
+      "actual": "URL=http://127.0.0.1:8011/keranjang, tampil Roti Coklat QA & Rp20.000",
+      "screenshots": [
+        "TC-009_GUEST_CART_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:45.124Z"
+    },
+    {
+      "tcId": "TC-013",
+      "moduleName": "Keranjang Belanja",
+      "status": "PASS",
+      "actual": "Subtotal & total diperbarui ke Rp30.000=true",
+      "screenshots": [
+        "TC-013_GUEST_CART-UPDATE_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:46.242Z"
+    },
+    {
+      "tcId": "TC-015",
+      "moduleName": "Keranjang Belanja",
+      "status": "PASS",
+      "actual": "Item dihapus & empty state tampil=true",
+      "screenshots": [
+        "TC-015_GUEST_CART-EMPTY_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:47.322Z"
+    },
+    {
+      "tcId": "TC-016",
+      "moduleName": "Checkout dan Upload Bukti Transfer",
+      "status": "PASS",
+      "actual": "Checkout URL=http://127.0.0.1:8011/checkout, total Rp20.000 & rekening tampil",
+      "screenshots": [
+        "TC-016_GUEST_CHECKOUT-PAGE_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:50.111Z"
+    },
+    {
+      "tcId": "TC-023",
+      "moduleName": "Checkout dan Upload Bukti Transfer",
+      "status": "PASS",
+      "actual": "Mobile 390x844 overflow=false; catatan: tidak ada nomor pesanan setelah submit",
+      "screenshots": [
+        "TC-023_GUEST_CHECKOUT-UI_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:50.193Z"
+    },
+    {
+      "tcId": "TC-018",
+      "moduleName": "Checkout dan Upload Bukti Transfer",
+      "status": "PASS",
+      "actual": "Redirect ke http://127.0.0.1:8011/pesan, pesan sukses tampil=true",
+      "screenshots": [
+        "TC-018_GUEST_CHECKOUT_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:51.425Z"
+    },
+    {
+      "tcId": "TC-035",
+      "moduleName": "Role-Based Access Control (RBAC)",
+      "status": "PASS",
+      "actual": "POST tanpa _token mengembalikan HTTP 419",
+      "screenshots": [],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:51.682Z"
+    },
+    {
+      "tcId": "TC-026",
+      "moduleName": "Login dan Logout",
+      "status": "PASS",
+      "actual": "Tetap di /login dengan pesan error=true",
+      "screenshots": [
+        "TC-026_GUEST_LOGIN-FAIL_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:54.018Z"
+    },
+    {
+      "tcId": "TC-024",
+      "moduleName": "Login dan Logout",
+      "status": "PASS",
+      "actual": "Login owner redirect ke http://127.0.0.1:8011/owner/dashboard",
+      "screenshots": [
+        "TC-024_OWNER_LOGIN_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:56.515Z"
+    },
+    {
+      "tcId": "TC-082",
+      "moduleName": "Dashboard Owner",
+      "status": "PASS",
+      "actual": "3 kartu menu owner tampil di dashboard",
+      "screenshots": [
+        "TC-082_OWNER_DASHBOARD_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:49:56.590Z"
+    },
+    {
+      "tcId": "TC-083",
+      "moduleName": "Dashboard Owner",
+      "status": "PASS",
+      "actual": "Lihat Laporan->/owner/laporan-penjualan(200), Kelola Pengguna->/owner/users(200), Profil Toko->/owner/profil-toko(200)",
+      "screenshots": [
+        "TC-083_OWNER_DASHBOARD-NAV_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:01.289Z"
+    },
+    {
+      "tcId": "TC-084",
+      "moduleName": "Dashboard Owner",
+      "status": "PASS",
+      "actual": "Viewport 375x812 overflow=false",
+      "screenshots": [
+        "TC-084_OWNER_DASHBOARD-MOBILE_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:02.098Z"
+    },
+    {
+      "tcId": "TC-076",
+      "moduleName": "Laporan Penjualan",
+      "status": "PASS",
+      "actual": "Filter tanggal owner berhasil: http://127.0.0.1:8011/owner/laporan-penjualan?tanggal_mulai=2026-12-13&tanggal_akhir=2026-12-13",
+      "screenshots": [
+        "TC-076_OWNER_REPORTS_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:03.770Z"
+    },
+    {
+      "tcId": "TC-085",
+      "moduleName": "Profil Toko dan Manajemen Pengguna",
+      "status": "PASS",
+      "actual": "Update profil toko berhasil",
+      "screenshots": [
+        "TC-085_OWNER_STORE-PROFILE_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:05.610Z"
+    },
+    {
+      "tcId": "TC-088",
+      "moduleName": "Profil Toko dan Manajemen Pengguna",
+      "status": "PASS",
+      "actual": "Akun qa_kasir_e2e tampil di daftar",
+      "screenshots": [
+        "TC-088_OWNER_USERS-CREATE_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:07.742Z"
+    },
+    {
+      "tcId": "TC-090",
+      "moduleName": "Profil Toko dan Manajemen Pengguna",
+      "status": "PASS",
+      "actual": "Nama akun diperbarui menjadi Kasir E2E Diedit",
+      "screenshots": [
+        "TC-090_OWNER_USERS-EDIT_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:09.671Z"
+    },
+    {
+      "tcId": "TC-030",
+      "moduleName": "Login dan Logout",
+      "status": "PASS",
+      "actual": "Logout redirect ke http://127.0.0.1:8011/login",
+      "screenshots": [
+        "TC-030_OWNER_LOGOUT_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:10.773Z"
+    },
+    {
+      "tcId": "TC-041",
+      "moduleName": "Profil Admin / Kasir",
+      "status": "PASS",
+      "actual": "Halaman profil menampilkan username qa_kasir & role kasir",
+      "screenshots": [
+        "TC-041_KASIR_PROFILE_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:13.552Z"
+    },
+    {
+      "tcId": "TC-042",
+      "moduleName": "Profil Admin / Kasir",
+      "status": "PASS",
+      "actual": "Kembali ke Dashboard -> http://127.0.0.1:8011/admin/dashboard",
+      "screenshots": [
+        "TC-042_KASIR_PROFILE-BACK_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:14.398Z"
+    },
+    {
+      "tcId": "TC-037",
+      "moduleName": "Dashboard Admin",
+      "status": "PASS",
+      "actual": "Statistik Dashboard Admin tampil (Pendapatan Hari Ini, Transaksi, Produk, Stok Menipis)",
+      "screenshots": [
+        "TC-037_ADMIN_DASHBOARD_STEP02_PASS.png",
+        "TC-024_ADMIN_LOGIN_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:17.599Z"
+    },
+    {
+      "tcId": "TC-039",
+      "moduleName": "Dashboard Admin",
+      "status": "FAIL",
+      "actual": "▦ Dashboard=200, 🥐 Data Produk=200, 🛒 Kasir Offline=200, 🧾 Riwayat Penjualan=500, 🔔 Notifikasi Pesanan Online=200, 📊 Laporan Penjualan=200, 👤 Profil Saya=200",
+      "screenshots": [
+        "TC-039_ADMIN_SIDEBAR-NAV_STEP01_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:25.096Z"
+    },
+    {
+      "tcId": "TC-040",
+      "moduleName": "Dashboard Admin",
+      "status": "PASS",
+      "actual": "Viewport 375x812 overflow=false",
+      "screenshots": [
+        "TC-040_ADMIN_DASHBOARD-MOBILE_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:25.184Z"
+    },
+    {
+      "tcId": "TC-044",
+      "moduleName": "Manajemen Produk",
+      "status": "PASS",
+      "actual": "Daftar produk & statistik tampil",
+      "screenshots": [
+        "TC-044_ADMIN_PRODUCTS-LIST_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:26.014Z"
+    },
+    {
+      "tcId": "TC-051",
+      "moduleName": "Manajemen Produk",
+      "status": "FAIL",
+      "actual": "Ditemukan 3 link /owner/* di sidebar tambah produk; klik menghasilkan HTTP 403",
+      "screenshots": [
+        "TC-051_ADMIN_PRODUCTS-CREATE-SIDEBAR_STEP02_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:27.167Z"
+    },
+    {
+      "tcId": "TC-036",
+      "moduleName": "Role-Based Access Control (RBAC)",
+      "status": "FAIL",
+      "actual": "Sidebar /admin/produk/create mengekspos route /owner/* yang memicu HTTP 403",
+      "screenshots": [
+        "TC-051_ADMIN_PRODUCTS-CREATE-SIDEBAR_STEP02_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:27.167Z"
+    },
+    {
+      "tcId": "TC-045",
+      "moduleName": "Manajemen Produk",
+      "status": "PASS",
+      "actual": "Preview foto=true, produk Roti E2E Baru tersimpan di daftar",
+      "screenshots": [
+        "TC-045_ADMIN_PRODUCTS-CREATE_STEP02_PASS.png",
+        "TC-045_ADMIN_PRODUCTS-CREATE_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:29.216Z"
+    },
+    {
+      "tcId": "TC-052",
+      "moduleName": "Manajemen Produk",
+      "status": "FAIL",
+      "actual": "Opsi <option value=\"Lainnya\"> count=0, selected=\"\"",
+      "screenshots": [
+        "TC-052_ADMIN_PRODUCTS-EDIT-CATEGORY_STEP01_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:30.151Z"
+    },
+    {
+      "tcId": "TC-048",
+      "moduleName": "Manajemen Produk",
+      "status": "PASS",
+      "actual": "Produk diperbarui menjadi Roti E2E Updated (25 pcs)",
+      "screenshots": [
+        "TC-048_ADMIN_PRODUCTS-EDIT_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:33.030Z"
+    },
+    {
+      "tcId": "TC-053",
+      "moduleName": "Transaksi Kasir Offline",
+      "status": "PASS",
+      "actual": "Search match=1, noProducts=true, stok 0 disabled=true",
+      "screenshots": [
+        "TC-053_KASIR_POS-SEARCH_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:33.930Z"
+    },
+    {
+      "tcId": "TC-060",
+      "moduleName": "Transaksi Kasir Offline",
+      "status": "PASS",
+      "actual": "Qty tertahan di 2, alert=\"Jumlah melebihi stok yang tersedia.\"",
+      "screenshots": [
+        "TC-060_KASIR_POS-CART-UI_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:34.171Z"
+    },
+    {
+      "tcId": "TC-058",
+      "moduleName": "Transaksi Kasir Offline",
+      "status": "PASS",
+      "actual": "Pembayaran kurang ditolak JS dengan alert=\"Uang pembayaran masih kurang.\"",
+      "screenshots": [
+        "TC-058_KASIR_POS-UNDERPAY_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:34.348Z"
+    },
+    {
+      "tcId": "TC-054",
+      "moduleName": "Transaksi Kasir Offline",
+      "status": "PASS",
+      "actual": "Redirect ke http://127.0.0.1:8011/admin/penjualan/2/struk, Total 10.000 & Kembalian tampil",
+      "screenshots": [
+        "TC-054_KASIR_POS-CASH_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:35.469Z"
+    },
+    {
+      "tcId": "TC-065",
+      "moduleName": "Riwayat, Detail, dan Struk Penjualan",
+      "status": "PASS",
+      "actual": "Saat @media print: tombol cetak hidden=true, tombol kembali hidden=true",
+      "screenshots": [
+        "TC-065_ADMIN_RECEIPT-PRINT_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:35.523Z"
+    },
+    {
+      "tcId": "TC-055",
+      "moduleName": "Transaksi Kasir Offline",
+      "status": "PASS",
+      "actual": "QRIS readOnly=true, nominal=10000, redirect=http://127.0.0.1:8011/admin/penjualan/3/struk",
+      "screenshots": [
+        "TC-055_KASIR_POS-QRIS_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:37.615Z"
+    },
+    {
+      "tcId": "TC-062",
+      "moduleName": "Riwayat, Detail, dan Struk Penjualan",
+      "status": "FAIL",
+      "actual": "GET /admin/penjualan saat ada pesanan online mengembalikan HTTP 500",
+      "screenshots": [
+        "TC-062_ADMIN_SALES-NULL-USER_STEP02_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:39.764Z"
+    },
+    {
+      "tcId": "TC-066",
+      "moduleName": "Notifikasi Pesanan Online",
+      "status": "PASS",
+      "actual": "Pesanan Pelanggan E2E tampil di halaman notifikasi",
+      "screenshots": [
+        "TC-066_ADMIN_ONLINE-ORDERS_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:40.608Z"
+    },
+    {
+      "tcId": "TC-068",
+      "moduleName": "Notifikasi Pesanan Online",
+      "status": "PASS",
+      "actual": "Proof URL HTTP 200, Content-Type=image/png",
+      "screenshots": [
+        "TC-068_ADMIN_ORDER-PROOF_STEP01_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:41.670Z"
+    },
+    {
+      "tcId": "TC-070",
+      "moduleName": "Verifikasi dan Penolakan Pembayaran",
+      "status": "PASS",
+      "actual": "Status berubah menjadi Terverifikasi",
+      "screenshots": [
+        "TC-070_ADMIN_ORDER-VERIFY_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:42.775Z"
+    },
+    {
+      "tcId": "TC-074",
+      "moduleName": "Verifikasi dan Penolakan Pembayaran",
+      "status": "FAIL",
+      "actual": "Flash banner \"Pembayaran pesanan berhasil diverifikasi.\" tampil=false",
+      "screenshots": [
+        "TC-074_ADMIN_ORDER-FLASH_STEP02_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:42.833Z"
+    },
+    {
+      "tcId": "TC-071",
+      "moduleName": "Verifikasi dan Penolakan Pembayaran",
+      "status": "PASS",
+      "actual": "Order Pelanggan Tolak E2E berubah menjadi Ditolak",
+      "screenshots": [
+        "TC-071_ADMIN_ORDER-REJECT_STEP02_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:48.759Z"
+    },
+    {
+      "tcId": "TC-075",
+      "moduleName": "Verifikasi dan Penolakan Pembayaran",
+      "status": "PASS",
+      "actual": "Hilang saat stok 0=true, muncul kembali stok 2 setelah ditolak=true",
+      "screenshots": [
+        "TC-075_E2E_ONLINE-CYCLE_STEP01_PASS.png",
+        "TC-075_E2E_ONLINE-CYCLE_STEP03_PASS.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:49.612Z"
+    },
+    {
+      "tcId": "TC-077",
+      "moduleName": "Laporan Penjualan",
+      "status": "FAIL",
+      "actual": "Submit filter oleh Admin mengarah ke http://127.0.0.1:8011/owner/laporan-penjualan?tanggal_mulai=2026-12-13&tanggal_akhir=2026-12-13 dengan HTTP 403",
+      "screenshots": [
+        "TC-077_ADMIN_REPORTS-FILTER_STEP03_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:51.318Z"
+    },
+    {
+      "tcId": "TC-093",
+      "moduleName": "Profil Toko dan Manajemen Pengguna",
+      "status": "FAIL",
+      "actual": "Perubahan profil toko di DB (Modern Bakery Teruji) tampil di landing page=false (landing masih hardcode Menganti, Gresik)",
+      "screenshots": [
+        "TC-093_ALL_STORE-PROFILE-SYNC_STEP01_FAIL.png"
+      ],
+      "notes": "",
+      "timestamp": "2026-12-13T13:50:54.514Z"
+    }
+  ]
+}

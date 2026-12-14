@@ -189,7 +189,7 @@
 
                         <td>
 
-                            {{ $sale->user->nama }}
+                            {{ $sale->user?->nama ?? ($sale->jenis_transaksi === 'online' ? 'Pelanggan Online' : 'Kasir Dihapus') }}
 
                         </td>
 

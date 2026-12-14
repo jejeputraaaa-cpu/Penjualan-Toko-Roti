@@ -337,6 +337,11 @@
                             {{ old('kategori', $product->kategori) == 'Pastry' ? 'selected' : '' }}>
                             Pastry
                         </option>
+
+                        <option value="Lainnya"
+                            {{ old('kategori', $product->kategori) == 'Lainnya' ? 'selected' : '' }}>
+                            Lainnya
+                        </option>
                     </select>
                 </div>
 

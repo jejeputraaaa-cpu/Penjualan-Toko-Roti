@@ -315,7 +315,7 @@
             <small>ADMIN PANEL</small>
         </div>
 
-        <div class="menu-label">MENU UTAMA</div>
+        <div class="menu-label">MENU ADMIN</div>
 
         <nav class="menu-list">
             <a class="menu" href="{{ route('admin.dashboard') }}">
@@ -330,20 +330,20 @@
                 🛒 &nbsp; Kasir Offline
             </a>
 
+            <a class="menu" href="{{ route('admin.orders.index') }}">
+                🔔 &nbsp; Notifikasi Pesanan Online
+            </a>
+
             <a class="menu" href="{{ route('admin.sales.history') }}">
                 ▤ &nbsp; Riwayat Penjualan
             </a>
 
-            <a class="menu" href="{{ route('owner.reports') }}">
+            <a class="menu" href="{{ route('admin.reports') }}">
                 ▥ &nbsp; Laporan Penjualan
             </a>
 
-            <a class="menu" href="{{ route('owner.profile') }}">
-                🏪 &nbsp; Profil Toko
-            </a>
-
-            <a class="menu" href="{{ route('owner.users') }}">
-                ♙ &nbsp; Manajemen Pengguna
+            <a class="menu" href="{{ route('admin.profile') }}">
+                👤 &nbsp; Profil Saya
             </a>
         </nav>
     </aside>

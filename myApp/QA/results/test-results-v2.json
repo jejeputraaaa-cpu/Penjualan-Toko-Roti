@@ -1,0 +1,75 @@
+{
+  "qa_project": "Modern Bakery — Penjualan Toko Roti",
+  "version": "2.0",
+  "skill_used": "website-qa-automation-architect",
+  "execution_date": "2026-12-13",
+  "environment": {
+    "app": "Modern Bakery (myApp)",
+    "framework": "Laravel 13.31.0",
+    "php": "8.3.16",
+    "database_isolated": "MySQL (modern_bakery_qa_test)",
+    "database_operational_status": "Untouched (modern_bakery_menganto: 4 users, 11 products, 9 sales before & after)",
+    "phpunit_default_sqlite_status": "Blocked on migration 2026_12_09_035314 (102 errors, 2 passed out of 104)",
+    "browser_engine": "Chromium via playwright-core 1.49.1 (Node v18.8.0)",
+    "test_server_url": "http://127.0.0.1:8011"
+  },
+  "summary": {
+    "total_planned_test_cases": 93,
+    "executed": 93,
+    "passed": 84,
+    "failed": 9,
+    "blocked": 0,
+    "not_tested": 0,
+    "pass_rate_percent": 90.32,
+    "feature_coverage": "16/16 modul (100%)",
+    "phpunit_qa_suite": {
+      "file": "tests/Feature/QA_ModernBakeryTest.php",
+      "total": 77,
+      "passed": 71,
+      "failed": 6,
+      "assertions": 427
+    },
+    "phpunit_existing_suite_on_mysql_qa": {
+      "total": 104,
+      "passed": 104,
+      "failed": 0,
+      "assertions": 223
+    },
+    "playwright_e2e_suite": {
+      "file": "QA/tests/e2e_modern_bakery.js",
+      "total": 48,
+      "passed": 40,
+      "failed": 8,
+      "screenshots_captured": 50
+    }
+  },
+  "failed_test_cases": [
+    "TC-036",
+    "TC-039",
+    "TC-051",
+    "TC-052",
+    "TC-062",
+    "TC-074",
+    "TC-077",
+    "TC-079",
+    "TC-093"
+  ],
+  "modules_summary": [
+    { "module": "1. Landing Page", "total": 4, "passed": 4, "failed": 0 },
+    { "module": "2. Katalog Pembeli Online", "total": 4, "passed": 4, "failed": 0 },
+    { "module": "3. Keranjang Belanja", "total": 7, "passed": 7, "failed": 0 },
+    { "module": "4. Checkout dan Upload Bukti Transfer", "total": 8, "passed": 8, "failed": 0 },
+    { "module": "5. Login dan Logout", "total": 7, "passed": 7, "failed": 0 },
+    { "module": "6. Role-Based Access Control (RBAC)", "total": 6, "passed": 5, "failed": 1, "failed_ids": ["TC-036"] },
+    { "module": "7. Dashboard Admin", "total": 4, "passed": 3, "failed": 1, "failed_ids": ["TC-039"] },
+    { "module": "8. Profil Admin / Kasir", "total": 3, "passed": 3, "failed": 0 },
+    { "module": "9. Manajemen Produk", "total": 9, "passed": 7, "failed": 2, "failed_ids": ["TC-051", "TC-052"] },
+    { "module": "10. Transaksi Kasir Offline", "total": 8, "passed": 8, "failed": 0 },
+    { "module": "11. Riwayat, Detail dan Struk Penjualan", "total": 5, "passed": 4, "failed": 1, "failed_ids": ["TC-062"] },
+    { "module": "12. Notifikasi Pesanan Online", "total": 4, "passed": 4, "failed": 0 },
+    { "module": "13. Verifikasi dan Penolakan Pembayaran", "total": 6, "passed": 5, "failed": 1, "failed_ids": ["TC-074"] },
+    { "module": "14. Laporan Penjualan", "total": 6, "passed": 4, "failed": 2, "failed_ids": ["TC-077", "TC-079"] },
+    { "module": "15. Dashboard Owner", "total": 3, "passed": 3, "failed": 0 },
+    { "module": "16. Profil Toko dan Manajemen Pengguna", "total": 9, "passed": 8, "failed": 1, "failed_ids": ["TC-093"] }
+  ]
+}

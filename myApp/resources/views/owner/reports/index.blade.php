@@ -197,7 +197,9 @@
 
     </div>
 
-    <form action="{{ route('owner.reports') }}" method="GET" class="filter">
+    <form action="{{ auth()->user()->role === 'owner'
+        ? route('owner.reports')
+        : route('admin.reports') }}" method="GET" class="filter">
         <div class="filter-group">
             <label for="tanggal_mulai">Dari tanggal</label>
             <input
@@ -222,7 +224,9 @@
             Terapkan Filter
         </button>
 
-        <a href="{{ route('owner.reports') }}" class="btn reset">
+        <a href="{{ auth()->user()->role === 'owner'
+            ? route('owner.reports')
+            : route('admin.reports') }}" class="btn reset">
             Reset
         </a>
     </form>

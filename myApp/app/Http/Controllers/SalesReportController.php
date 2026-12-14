@@ -20,6 +20,7 @@ class SalesReportController extends Controller
         ]);
 
         $query = Sale::query()
+            ->where('status', 'Selesai')
             ->with(['user', 'saleDetails.product'])
             ->when(
                 ! empty($filters['tanggal_mulai']),

@@ -1,0 +1,234 @@
+{
+  "bug_report": {
+    "project": "Modern Bakery — Penjualan Toko Roti",
+    "version": "2.0 (Post-Online Order Release)",
+    "generated_date": "2026-12-13",
+    "environment": {
+      "php": "8.3.16",
+      "laravel": "13.31.0",
+      "database_isolated": "MySQL modern_bakery_qa_test (operasional modern_bakery_menganto tidak tersentuh)",
+      "browser": "Chromium via playwright-core 1.49.1"
+    },
+    "summary": {
+      "total_confirmed_bugs": 7,
+      "total_discrepancies": 2,
+      "critical": 2,
+      "high": 3,
+      "medium": 2,
+      "low": 2
+    },
+    "bugs": [
+      {
+        "bug_id": "BUG-002",
+        "classification": "Confirmed Bug",
+        "title": "Error HTTP 500 (Attempt to read property \"nama\" on null) pada Riwayat, Detail, dan Struk Penjualan saat ada Pesanan Online atau Kasir Terhapus",
+        "module": "Riwayat, Detail & Struk Penjualan (berdampak ke Dashboard Admin)",
+        "affected_test_cases": ["TC-062", "TC-039"],
+        "affected_routes": [
+          "GET /admin/penjualan",
+          "GET /admin/penjualan/{sale}",
+          "GET /admin/penjualan/{sale}/struk"
+        ],
+        "affected_files": [
+          "app/Http/Controllers/SaleController.php (L153-L187)",
+          "resources/views/sales/history.blade.php (L192)",
+          "resources/views/sales/show.blade.php (L127)",
+          "resources/views/sales/receipt.blade.php (L156)"
+        ],
+        "severity": "Critical",
+        "priority": "P0",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Buat minimal 1 pesanan online melalui /pesan -> /checkout (atau hapus akun kasir yang pernah bertransaksi).",
+          "2. Login sebagai admin/kasir.",
+          "3. Klik menu 'Riwayat Penjualan' (/admin/penjualan) pada sidebar Dashboard Admin."
+        ],
+        "expected_result": "Halaman Riwayat Penjualan tampil dengan HTTP 200 OK (menampilkan label pelanggan online / '-' untuk user_id null, atau memisahkan transaksi offline/online).",
+        "actual_result": "Server mengembalikan HTTP 500 Internal Server Error: ErrorException: Attempt to read property \"nama\" on null.",
+        "evidence": [
+          "PHPUnit QA_ModernBakeryTest::test_TC062 (500 vs 200)",
+          "Playwright TC-039_ADMIN_SIDEBAR-NAV_STEP01_FAIL.png",
+          "Playwright TC-062_ADMIN_SALES-NULL-USER_STEP02_FAIL.png"
+        ],
+        "recommendation": "Gunakan null-safe operator ($sale->user?->nama ?? ($sale->jenis_transaksi === 'online' ? 'Pelanggan Online' : 'Kasir Dihapus')) di history, show, dan receipt, serta pertimbangkan filter/badge jenis transaksi."
+      },
+      {
+        "bug_id": "BUG-003",
+        "classification": "Confirmed Bug",
+        "title": "Migrasi 2026_12_09_035314 menggunakan sintaks MySQL MODIFY sehingga memecahkan 102/104 PHPUnit Test pada SQLite :memory:",
+        "module": "Konfigurasi Pengujian & Database Migration",
+        "affected_test_cases": ["Seluruh PHPUnit suite pada phpunit.xml default"],
+        "affected_files": [
+          "database/migrations/2026_12_09_035314_add_online_order_fields_to_sales_table.php (L18, L55)",
+          "phpunit.xml (L26-L27)"
+        ],
+        "severity": "Critical",
+        "priority": "P0",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Jalankan 'php artisan test' menggunakan phpunit.xml bawaan (SQLite :memory:)."
+        ],
+        "expected_result": "Migrasi berjalan lintas driver (MySQL dan SQLite) sehingga test suite dapat dijalankan di SQLite :memory:.",
+        "actual_result": "102 dari 104 test gagal dengan SQLSTATE[HY000]: General error: 1 near \"MODIFY\": syntax error.",
+        "evidence": [
+          "PHPUnit output pada phpunit.xml default: tests=104, passed=2, errors=102"
+        ],
+        "recommendation": "Gunakan Schema::table(...)->change() (Laravel native schema builder) atau kondisional DB::getDriverName() === 'mysql' pada migrasi."
+      },
+      {
+        "bug_id": "BUG-004",
+        "classification": "Confirmed Bug",
+        "title": "Filter & Reset Laporan Penjualan untuk Admin/Kasir mengarah ke Route Owner (403 Forbidden)",
+        "module": "Laporan Penjualan",
+        "affected_test_cases": ["TC-077"],
+        "affected_routes": ["GET /admin/laporan-penjualan"],
+        "affected_files": [
+          "resources/views/owner/reports/index.blade.php (L200, L225)"
+        ],
+        "severity": "High",
+        "priority": "P1",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Login sebagai admin atau kasir.",
+          "2. Buka /admin/laporan-penjualan.",
+          "3. Isi tanggal mulai/akhir lalu klik 'Terapkan Filter' (atau klik 'Reset')."
+        ],
+        "expected_result": "Form mengirim ke /admin/laporan-penjualan dan menampilkan laporan terfilter dengan HTTP 200 OK.",
+        "actual_result": "Form menargetkan route('owner.reports') sehingga browser diarahkan ke /owner/laporan-penjualan dan diblokir HTTP 403 Forbidden.",
+        "evidence": [
+          "PHPUnit QA_ModernBakeryTest::test_TC077 (FAIL)",
+          "Playwright TC-077_ADMIN_REPORTS-FILTER_STEP03_FAIL.png"
+        ],
+        "recommendation": "Gunakan route dinamis berdasarkan role pada action form dan tombol Reset: auth()->user()->role === 'owner' ? route('owner.reports') : route('admin.reports')."
+      },
+      {
+        "bug_id": "BUG-005",
+        "classification": "Confirmed Bug",
+        "title": "Laporan Penjualan menghitung transaksi berstatus 'Menunggu' dan 'Dibatalkan' (Ditolak) ke dalam Total Omzet & Produk Terjual",
+        "module": "Laporan Penjualan",
+        "affected_test_cases": ["TC-079"],
+        "affected_routes": ["GET /owner/laporan-penjualan", "GET /admin/laporan-penjualan"],
+        "affected_files": [
+          "app/Http/Controllers/SalesReportController.php (L22-L47)"
+        ],
+        "severity": "High",
+        "priority": "P1",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Buat 1 transaksi Selesai (Rp 50.000), 1 pesanan online Menunggu (Rp 50.000), dan 1 pesanan online Dibatalkan/Ditolak (Rp 150.000).",
+          "2. Buka /owner/laporan-penjualan."
+        ],
+        "expected_result": "Total Omzet hanya menjumlahkan transaksi valid berstatus 'Selesai' (Rp 50.000).",
+        "actual_result": "Total Omzet menampilkan Rp 250.000 (menjumlahkan semua status termasuk Dibatalkan dan Menunggu).",
+        "evidence": [
+          "PHPUnit QA_ModernBakeryTest::test_TC079 (Actual HTML: Rp 250.000)"
+        ],
+        "recommendation": "Tambahkan filter ->where('status', 'Selesai') pada perhitungan $totalOmzet, $jumlahTransaksi, dan $jumlahProdukTerjual (serta tampilkan filter status bila perlu)."
+      },
+      {
+        "bug_id": "BUG-006",
+        "classification": "Confirmed Bug",
+        "title": "Sidebar halaman Tambah Produk (/admin/produk/create) menautkan route Owner (403 Forbidden) dan tidak memiliki menu Notifikasi Pesanan Online",
+        "module": "Manajemen Produk & RBAC UI",
+        "affected_test_cases": ["TC-051", "TC-036"],
+        "affected_routes": ["GET /admin/produk/create"],
+        "affected_files": [
+          "resources/views/products/create.blade.php (L337-L347)"
+        ],
+        "severity": "High",
+        "priority": "P1",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Login sebagai admin/kasir.",
+          "2. Buka /admin/produk/create.",
+          "3. Klik menu 'Laporan Penjualan', 'Profil Toko', atau 'Manajemen Pengguna' di sidebar."
+        ],
+        "expected_result": "Sidebar hanya menautkan menu admin yang diizinkan dan menyertakan menu Notifikasi Pesanan Online.",
+        "actual_result": "Terdapat 3 tautan /owner/* di sidebar; klik menghasilkan HTTP 403 Forbidden.",
+        "evidence": [
+          "PHPUnit QA_ModernBakeryTest::test_TC051 (FAIL)",
+          "Playwright TC-051_ADMIN_PRODUCTS-CREATE-SIDEBAR_STEP02_FAIL.png"
+        ],
+        "recommendation": "Samakan komponen sidebar pada products/create.blade.php dengan dashboard/index.blade.php dan products/index.blade.php (atau ekstrak partial Blade sidebar)."
+      },
+      {
+        "bug_id": "BUG-007",
+        "classification": "Confirmed Bug",
+        "title": "Form Edit Produk tidak menyediakan opsi kategori 'Lainnya' yang tersedia di Form Tambah Produk",
+        "module": "Manajemen Produk",
+        "affected_test_cases": ["TC-052"],
+        "affected_routes": ["GET /admin/produk/{product}/edit"],
+        "affected_files": [
+          "resources/views/products/edit.blade.php (L318-L340)"
+        ],
+        "severity": "Medium",
+        "priority": "P2",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Buat produk dengan kategori 'Lainnya' melalui /admin/produk/create.",
+          "2. Buka halaman Edit produk tersebut (/admin/produk/{id}/edit)."
+        ],
+        "expected_result": "Dropdown kategori memiliki opsi 'Lainnya' dan otomatis terpilih.",
+        "actual_result": "Opsi <option value=\"Lainnya\"> tidak ada (count=0) sehingga pilihan kategori kosong (selected=\"\").",
+        "evidence": [
+          "PHPUnit QA_ModernBakeryTest::test_TC052 (FAIL)",
+          "Playwright TC-052_ADMIN_PRODUCTS-EDIT-CATEGORY_STEP01_FAIL.png"
+        ],
+        "recommendation": "Tambahkan opsi 'Lainnya' (dan pertahankan kategori eksisting bila di luar daftar) pada products/edit.blade.php."
+      },
+      {
+        "bug_id": "BUG-008",
+        "classification": "Confirmed Bug",
+        "title": "Halaman Notifikasi Pesanan Online tidak menampilkan pesan flash (success/error) setelah verifikasi atau penolakan",
+        "module": "Verifikasi dan Penolakan Pembayaran",
+        "affected_test_cases": ["TC-074"],
+        "affected_routes": ["GET /admin/pesanan-online"],
+        "affected_files": [
+          "resources/views/admin/online-orders/index.blade.php (L150-L162)",
+          "app/Http/Controllers/OnlineOrderAdminController.php (L69-L74, L110-L115)"
+        ],
+        "severity": "Medium",
+        "priority": "P2",
+        "status": "Open",
+        "steps_to_reproduce": [
+          "1. Login sebagai admin dan buka /admin/pesanan-online.",
+          "2. Klik 'Verifikasi Pembayaran' atau 'Tolak Pesanan' lalu konfirmasi."
+        ],
+        "expected_result": "Pesan flash sukses/gagal dari controller tampil di atas daftar pesanan.",
+        "actual_result": "Halaman me-reload tanpa banner notifikasi sukses/gagal sama sekali.",
+        "evidence": [
+          "PHPUnit QA_ModernBakeryTest::test_TC074 (FAIL)",
+          "Playwright TC-074_ADMIN_ORDER-FLASH_STEP02_FAIL.png"
+        ],
+        "recommendation": "Tambahkan rendering blok @if(session('success')) dan @if(session('error')) pada admin/online-orders/index.blade.php."
+      }
+    ],
+    "discrepancies": [
+      {
+        "discrepancy_id": "DISC-001",
+        "title": "Data Profil Toko (store_profiles) yang diubah Owner tidak terefleksi di Landing Page, Checkout, maupun Struk Kasir",
+        "affected_test_cases": ["TC-093"],
+        "affected_files": [
+          "resources/views/landing.blade.php (L1424)",
+          "resources/views/online/checkout.blade.php (L160-L164)",
+          "resources/views/sales/receipt.blade.php (L114, L314)"
+        ],
+        "severity": "Low",
+        "priority": "P3",
+        "description": "Update pada /owner/profil-toko tersimpan di tabel store_profiles, namun landing.blade.php masih hardcode 'Menganti, Gresik', dashboard/kasir menyebut 'Menganto Jombang', dan checkout/struk belum membaca data StoreProfile."
+      },
+      {
+        "discrepancy_id": "DISC-002",
+        "title": "Data Nominal Bayar & Kembalian pada Struk hanya disimpan di flash session (hilang saat dibuka ulang) & Pembeli Online tidak mendapat ID Pesanan pasca-checkout",
+        "affected_test_cases": ["TC-064", "TC-023"],
+        "affected_files": [
+          "app/Http/Controllers/SaleController.php (L130-L138)",
+          "app/Http/Controllers/OnlineOrderController.php (L236-L237)"
+        ],
+        "severity": "Low",
+        "priority": "P3",
+        "description": "Kunjungan ulang struk dari Riwayat tidak menampilkan baris Bayar & Kembalian; pembeli online hanya menerima flash sukses tanpa nomor referensi pesanan."
+      }
+    ]
+  }
+}

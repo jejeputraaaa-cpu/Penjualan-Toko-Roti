@@ -1,0 +1,15 @@
+# Backup database pribadi
+/modern_bakery_backup.sql
+
+# Salinan proyek khusus pengujian QA
+/myApp_QA_E2E/
+
+# File sementara QA
+/myApp/QA/node_modules/
+/myApp/QA/backup-before-e2e-*/
+/myApp/QA/logs/
+
+# File sementara proyek
+/myApp/SaleCo
+/myApp/*_frontend.txt
+/myApp/*_main.txt

@@ -153,7 +153,7 @@
             Kasir:
         </strong>
 
-        {{ $sale->user->nama }}
+        {{ $sale->user?->nama ?? ($sale->jenis_transaksi === 'online' ? 'Pelanggan Online' : 'Kasir Dihapus') }}
 
     </p>
 

@@ -46,6 +46,23 @@
             text-decoration: none;
         }
 
+        .notice {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .notice.success {
+            background: #e7f6e9;
+            color: #276738;
+        }
+
+        .notice.error {
+            background: #f9e1df;
+            color: #a12b24;
+        }
+
         .order-card {
             background: white;
             border-radius: 12px;
@@ -157,6 +174,14 @@
             Kembali ke Dashboard
         </a>
     </div>
+
+    @if (session('success'))
+        <div class="notice success">{{ session('success') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="notice error">{{ session('error') }}</div>
+    @endif
 
     @forelse ($orders as $order)
         <div class="order-card">

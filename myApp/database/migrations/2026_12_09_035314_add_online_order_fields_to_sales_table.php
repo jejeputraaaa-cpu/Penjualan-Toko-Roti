@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -15,7 +14,9 @@ return new class extends Migration
         });
 
         // Izinkan transaksi tanpa akun kasir (pesanan pelanggan online).
-        DB::statement('ALTER TABLE sales MODIFY user_id BIGINT UNSIGNED NULL');
+        Schema::table('sales', function (Blueprint $table) {
+            $table->unsignedBigInteger('user_id')->nullable()->change();
+        });
 
         // Tambahkan kembali foreign key agar transaksi tidak terhapus
         // ketika akun pegawai dihapus.
@@ -52,7 +53,9 @@ return new class extends Migration
         });
 
         // Kembalikan user_id menjadi wajib dan relasi lama.
-        DB::statement('ALTER TABLE sales MODIFY user_id BIGINT UNSIGNED NOT NULL');
+        Schema::table('sales', function (Blueprint $table) {
+            $table->unsignedBigInteger('user_id')->nullable(false)->change();
+        });
 
         Schema::table('sales', function (Blueprint $table) {
             $table->foreign('user_id')
